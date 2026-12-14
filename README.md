@@ -25,6 +25,58 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Demo utility and mobile payments
+
+The authenticated demo API supports gas, water, electricity, and mobile top-ups. It
+uses in-memory mock subscribers: successful payments reduce the mock subscriber's
+outstanding balance and return a receipt. No real funds are charged. Demo state resets
+when the server restarts. The district catalog is a representative demo subset; the
+source for the administrative names is the [National Statistics Committee SIAT
+districts catalog](https://siat.stat.uz/data/307/?lang=uz).
+
+1. `GET /api/payments/catalog` — services and mobile operators.
+2. `GET /api/payments/regions` — regions.
+3. `GET /api/payments/regions/:regionId/districts` — districts for the selected region.
+4. `POST /api/payments/account-lookups` — validate the subscriber and get `lookupId` and balance.
+5. `POST /api/payments` — pay against the lookup and receive the receipt.
+6. `GET /api/payments/receipts/:receiptId` — retrieve the receipt again.
+
+Utility lookup example:
+
+```json
+{
+  "service": "gas",
+  "regionId": "tashkent-city",
+  "districtId": "chilonzor",
+  "accountNumber": "100000001"
+}
+```
+
+Mobile lookup example:
+
+```json
+{
+  "service": "mobile",
+  "operatorId": "beeline",
+  "accountNumber": "998901234567"
+}
+```
+
+Payment example (use the `lookupId` returned by account lookup):
+
+```json
+{
+  "lookupId": "<lookup-id>",
+  "amount": 50000
+}
+```
+
+Demo utility accounts are `100000001` (gas), `200000001` (water), and `300000001`
+(electricity), all for Toshkent shahri / Chilonzor. Mobile demo numbers are
+`998901234567` (Beeline), `998931234567` (Ucell), `998971234567` (Mobiuz),
+`998991234567` (UzMobile), and `998333123456` (Humans). Account lookup responses return
+the current demo balance and a five-minute `lookupId` needed to submit payment.
+
 ## Project setup
 
 ```bash
@@ -56,6 +108,22 @@ $ npm run test:e2e
 # test coverage
 $ npm run test:cov
 ```
+
+## Authentication and demo balance
+
+Register or log in to receive a bearer token:
+
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Demo User","email":"demo@example.com","password":"secret123"}'
+```
+
+Use the returned `accessToken` as the bearer token for `GET /auth/me` and `POST /balance`. The balance response is fictional mock data; it does not connect to Payme or read real card information, and the mock endpoint is disabled when `NODE_ENV=production`.
+
+User accounts are currently stored in memory and disappear when the server restarts. This is a demo implementation, not a production-ready user store. Production also requires a randomly generated `JWT_SECRET` of at least 32 bytes.
+
+Swagger UI is available at `/docs` while the app is running.
 
 ## Deployment
 
