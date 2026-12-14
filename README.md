@@ -57,6 +57,22 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Authentication and demo balance
+
+Register or log in to receive a bearer token:
+
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Demo User","email":"demo@example.com","password":"secret123"}'
+```
+
+Use the returned `accessToken` as the bearer token for `GET /auth/me` and `POST /balance`. The balance response is fictional mock data; it does not connect to Payme or read real card information, and the mock endpoint is disabled when `NODE_ENV=production`.
+
+User accounts are currently stored in memory and disappear when the server restarts. This is a demo implementation, not a production-ready user store. Production also requires a randomly generated `JWT_SECRET` of at least 32 bytes.
+
+Swagger UI is available at `/docs` while the app is running.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

@@ -7,6 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { CurrentUser, Public, TokenService } from '@nestjs/authentication';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CredentialsService } from './credentials.service.js';
 import {
   loginSchema,
@@ -17,6 +18,7 @@ import {
 import type { User } from '../users/user.entity.js';
 
 @Controller('auth')
+@ApiTags('Authentication')
 export class AuthController {
   constructor(
     private readonly credentials: CredentialsService,
@@ -53,6 +55,7 @@ export class AuthController {
 
   /** Token bilan joriy foydalanuvchi. */
   @Get('me')
+  @ApiBearerAuth()
   me(@CurrentUser() user: User) {
     return user;
   }
